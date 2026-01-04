@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>Pagliacciometro3 Definitivo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body {margin:0; background:#111; font-family:Arial,sans-serif; display:flex; justify-content:center; align-items:center; height:100vh; color:white;}
+.app {width:400px; background:#222; border-radius:24px; padding:16px; box-shadow:0 0 40px rgba(255,0,0,.5); text-align:center; position:relative;}
+h3 {margin-top:0; color:#ff3d3d;}
+#radar {width:260px; height:260px; margin:14px auto; border-radius:50%; background:radial-gradient(circle,#333 40%,#111 75%),repeating-radial-gradient(circle,rgba(255,0,0,.1) 0 2px,transparent 2px 20px); position:relative; overflow:hidden;}
+#line {position:absolute; width:50%; height:3px; background:red; top:50%; left:50%; transform-origin:left center; box-shadow:0 0 10px red;}
+.figure {position:absolute; font-size:20px;}
+#meter-container {width:260px; height:20px; margin:16px auto; position:relative;}
+#meter-background {width:100%; height:10px; background:#333; border-radius:10px; position:absolute; top:5px;}
+#meter-fill {height:100%; width:0%; background:green; border-radius:10px; transition:width .4s, background .4s;}
+.step {position:absolute; top:-15px; font-size:12px; color:white;}
+button {width:100%; padding:12px; border-radius:20px; border:none; background:#ff2d2d; color:white; font-size:16px; margin-top:12px; cursor:pointer;}
+#status {margin-top:12px; min-height:40px; font-weight:bold;}
+</style>
+</head>
+<body>
+<div class="app">
+  <h3>🧭 Pagliacciometro3 Definitivo</h3>
+  <div id="radar">
+    <div id="line"></div>
+  </div>
+  <div id="meter-container">
+    <div id="meter-background"></div>
+    <div id="meter-fill"></div>
+    <div class="step" style="left:0%;">20</div>
+    <div class="step" style="left:20%;">40</div>
+    <div class="step" style="left:40%;">60</div>
+    <div class="step" style="left:60%;">80</div>
+    <div class="step" style="left:80%;">100</div>
+  </div>
+  <button onclick="scan()">SCANSIONE AREA</button>
+  <div id="status"></div>
+</div>
+
+<audio id="bip1" src="https://www.soundjay.com/button/sounds/button-3.mp3"></audio>
+<audio id="bip2" src="https://www.soundjay.com/button/sounds/button-10.mp3"></audio>
+<audio id="alarm" src="https://www.soundjay.com/misc/sounds/alarm-clock-1.mp3"></audio>
+
+<script>
+const radar = document.getElementById("radar");
+const line = document.getElementById("line");
+const meterFill = document.getElementById("meter-fill");
+const status = document.getElementById("status");
+const bip1 = document.getElementById("bip1");
+const bip2 = document.getElementById("bip2");
+const alarm = document.getElementById("alarm");
+
+const phrases = [
+  "Sorriso e red flag, combo letale",
+  "Troppo carino per essere vero, infatti…",
+  "Radar attento, il clown è vicino",
+  "Bip bip… attenzione alla pagliacceria!",
+  "Segnale rosso: circo in arrivo!"
+];
+
+// Bussola: asta che gira
+let angle = 0;
+setInterval(()=>{
+  angle += 2; 
+  line.style.transform = `rotate(${angle}deg)`; 
+}, 100);
+
+// Creazione figure sul radar
+function createFigures(count){
+  document.querySelectorAll(".figure").forEach(f=>f.remove());
+  for(let i=0;i<count;i++){
+    let a = Math.random()*360;
+    let rad = a*Math.PI/180;
+    let d = 90 + Math.random()*50;
+    let x = 130 + Math.cos(rad)*d;
+    let y = 130 + Math.sin(rad)*d;
+    let f = document.createElement("div");
+    f.className="figure";
+    f.style.left = (x-10) + "px";
+    f.style.top = (y-10) + "px";
+    f.innerText = "👤";
+    radar.appendChild(f);
+  }
+}
+
+// Aggiorna barra contachilometri (150°)
+function updateMeter(level){
+  let stepWidth = Math.floor(level/20)*20; 
+  meterFill.style.width = stepWidth + "%";
+  meterFill.style.background = stepWidth<40?"green":stepWidth<80?"orange":"red";
+}
+
+// Funzione principale
+function scan(){
+  let level = Math.floor(Math.random()*101);
+  updateMeter(level);
+  createFigures(3 + Math.floor(level/20));
+  status.innerText = phrases[Math.floor(Math.random()*phrases.length)];
+  if(level<40) bip1.play();
+  else if(level<80) bip2.play();
+  else alarm.play();
+}
+</script>
+</body>
+</html>
